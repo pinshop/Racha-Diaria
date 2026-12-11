@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060913" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Racha Diaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #060913;
+      --bg-card: rgba(15, 22, 41, 0.72);
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --emerald-start: #059669;
+      --emerald-end: #10b981;
+      --pending-bg: rgba(244, 63, 94, 0.06);
+      --pending-border: rgba(244, 63, 94, 0.22);
+      --fire-1: #f97316;
+      --fire-2: #ef4444;
+      --fire-3: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    /* ================= FONDO ANIMADO ================= */
+    .animated-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 0%, #0d1630 0%, #060913 75%);
+    }
+
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 35%, transparent 85%);
+      transition: opacity 0.6s ease;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.45;
+      transition: background 1s ease, opacity 1s ease;
+    }
+
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: #1d4ed8;
+      top: -90px;
+      left: -80px;
+      animation: floatOrb1 14s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      background: #4338ca;
+      bottom: 8%;
+      right: -90px;
+      animation: floatOrb2 18s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 220px;
+      height: 220px;
+      background: #0284c7;
+      top: 42%;
+      left: 12%;
+      opacity: 0.25;
+      animation: floatOrb3 16s ease-in-out infinite alternate;
+    }
+
+    body.fire-atmosphere .orb-1 {
+      background: #ea580c;
+      opacity: 0.4;
+    }
+    body.fire-atmosphere .orb-2 {
+      background: #dc2626;
+      opacity: 0.35;
+    }
+    body.fire-atmosphere .orb-3 {
+      background: #eab308;
+      opacity: 0.25;
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, 60px) scale(1.15); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-50px, -45px) scale(1.2); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(35px, -40px) scale(1.1); }
+    }
+
+    .bg-particles {
+      position: absolute;
+      inset: 0;
+    }
+
+    .bg-dot {
+      position: absolute;
+      bottom: -10px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+      animation: riseParticle linear infinite;
+      transition: background 0.8s ease, box-shadow 0.8s ease;
+    }
+
+    body.fire-atmosphere .bg-dot {
+      background: rgba(251, 191, 36, 0.7);
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.8);
+    }
+
+    @keyframes riseParticle {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-105vh) translateX(25px) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* ================= CONTENEDOR PRINCIPAL ================= */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 2px;
+      gap: 12px;
+    }
+
+    .title-area {
+      min-width: 0;
+    }
+
+    .title-area h1 {
+      font-size: clamp(1.2rem, 5vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: capitalize;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .settings-btn {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .settings-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Fila Superior: Racha + Tiempo Restante lado a lado */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    /* Rectángulo de Racha */
+    .streak-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 15px 14px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .streak-box .streak-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+      gap: 4px;
+    }
+
+    .streak-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      transition: color 0.3s ease;
+    }
+
+    .streak-status-dot {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .streak-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      z-index: 2;
+    }
+
+    .flame-wrapper {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      filter: grayscale(1) opacity(0.5);
+      transition: all 0.4s ease;
+    }
+
+    .streak-numbers {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .streak-value {
+      font-size: clamp(1.3rem, 5.2vw, 1.55rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .streak-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= MODO FUEGO ACTIVADO ================= */
+    .streak-box.on-fire {
+      background: linear-gradient(135deg, #ff5100 0%, #f97316 45%, #eab308 100%);
+      border-color: #fde047;
+      box-shadow:
+        0 0 28px rgba(249, 115, 22, 0.65),
+        0 0 60px rgba(234, 88, 12, 0.35),
+        inset 0 0 22px rgba(255, 255, 255, 0.3);
+    }
+
+    .streak-box.on-fire .streak-tag {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .streak-box.on-fire .streak-status-dot {
+      background: rgba(0, 0, 0, 0.25);
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(254, 240, 138, 0.4);
+    }
+
+    .streak-box.on-fire .flame-wrapper {
+      filter: none;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 16px rgba(254, 240, 138, 0.7);
+      animation: flameDance 0.9s infinite alternate ease-in-out;
+    }
+
+    .streak-box.on-fire .streak-value {
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(124, 45, 18, 0.55);
+    }
+
+    .streak-box.on-fire .streak-sub {
+      color: #fef9c3;
+    }
+
+    .fire-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .streak-box.on-fire .fire-overlay {
+      opacity: 1;
+    }
+
+    .fire-wave {
+      position: absolute;
+      bottom: -35%;
+      left: -15%;
+      width: 130%;
+      height: 95%;
+      background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.65) 0%, rgba(239, 68, 68, 0.45) 50%, transparent 75%);
+      border-radius: 45%;
+      animation: firePulse 1.8s infinite ease-in-out alternate;
+    }
+
+    .fire-wave:nth-child(2) {
+      bottom: -45%;
+      animation-delay: -0.9s;
+      animation-duration: 1.4s;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.5) 0%, rgba(249, 115, 22, 0.5) 55%, transparent 75%);
+    }
+
+    .spark {
+      position: absolute;
+      bottom: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fef9c3;
+      box-shadow: 0 0 8px #fff;
+      opacity: 0;
+    }
+
+    .streak-box.on-fire .spark {
+      animation: sparkRise 1.6s infinite ease-out;
+    }
+
+    .spark:nth-child(3) { left: 18%; animation-delay: 0.1s; }
+    .spark:nth-child(4) { left: 38%; animation-delay: 0.5s; width: 4px; height: 4px; }
+    .spark:nth-child(5) { left: 62%; animation-delay: 0.9s; }
+    .spark:nth-child(6) { left: 82%; animation-delay: 0.3s; width: 5px; height: 5px; }
+
+    @keyframes ignitePop {
+      0% { transform: scale(0.95); }
+      40% { transform: scale(1.05); }
+      70% { transform: scale(0.99); }
+      100% { transform: scale(1); }
+    }
+
+    .streak-box.igniting {
+      animation: ignitePop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes flameDance {
+      0% { transform: scale(1) rotate(-4deg); }
+      100% { transform: scale(1.14) rotate(5deg); }
+    }
+
+    @keyframes firePulse {
+      0% { transform: translateY(6px) scaleX(0.96); opacity: 0.7; }
+      100% { transform: translateY(-8px) scaleX(1.06); opacity: 1; }
+    }
+
+    @keyframes sparkRise {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-95px) scale(0.2); opacity: 0; }
+    }
+
+    /* Caja de Tiempo Restante */
+    .time-box {
+      border-radius: 22px;
+      padding: 15px 14px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(56, 189, 248, 0.18);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: all 0.3s ease;
+    }
+
+    .time-box-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .time-text {
+      font-size: clamp(0.88rem, 3.6vw, 0.98rem);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-top: 8px;
+      word-break: break-word;
+    }
+
+    .time-box.urgent {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: linear-gradient(145deg, rgba(15, 22, 41, 0.8), rgba(63, 19, 32, 0.75));
+    }
+
+    .time-box.urgent .time-box-top,
+    .time-box.urgent .time-text {
+      color: #fda4af;
+    }
+
+    /* Barra de Progreso */
+    .progress-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .progress-count {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .progress-count.done {
+      color: #34d399;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .progress-fill.complete {
+      background: linear-gradient(90deg, #10b981, #34d399, #facc15);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Tarjeta de Penitencia */
+    .penance-card {
+      display: none;
+      background: linear-gradient(145deg, rgba(42, 13, 24, 0.92), rgba(26, 11, 20, 0.94));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(244, 63, 94, 0.55);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 14px 36px rgba(244, 63, 94, 0.25);
+      animation: slideDown 0.35s ease;
+    }
+
+    .penance-card.active {
+      display: block;
+    }
+
+    .penance-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .penance-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .penance-desc {
+      font-size: 0.85rem;
+      color: #fecdd3;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .penance-task-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px dashed rgba(253, 164, 175, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .btn-penance-done {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(244, 63, 94, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-penance-done:active {
+      transform: scale(0.97);
+    }
+
+    /* Lista de Actividades */
+    .tasks-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.3s ease;
+    }
+
+    .tasks-section.locked {
+      opacity: 0.42;
+      pointer-events: none;
+      filter: grayscale(0.4);
+    }
+
+    .task-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(22, 27, 46, 0.78), var(--pending-bg));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--pending-border);
+      cursor: pointer;
+      transition:
+        transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .task-card:active {
+      transform: scale(0.975);
+    }
+
+    .task-icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.18rem;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+
+    .task-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.3;
+      transition: color 0.3s ease;
+    }
+
+    .task-state-label {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: #fda4af;
+      opacity: 0.85;
+      transition: color 0.3s ease;
+    }
+
+    .check-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(244, 63, 94, 0.45);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .check-circle svg {
+      width: 16px;
+      height: 16px;
+      stroke: #fff;
+      stroke-width: 3.2;
+      fill: none;
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.3s ease 0.05s;
+    }
+
+    /* ================= TARJETA COMPLETADA (VERDE) ================= */
+    .task-card.completed {
+      background: linear-gradient(135deg, var(--emerald-start) 0%, var(--emerald-end) 100%);
+      border-color: #6ee7b7;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.34);
+      animation: taskPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-card.completed .task-icon-badge {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .task-card.completed .task-title {
+      color: #ffffff;
+    }
+
+    .task-card.completed .task-state-label {
+      color: #d1fae5;
+      opacity: 1;
+    }
+
+    .task-card.completed .check-circle {
+      background: #ffffff;
+      border-color: #ffffff;
+      transform: scale(1.08);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .task-card.completed .check-circle svg {
+      stroke: #059669;
+      stroke-dashoffset: 0;
+    }
+
+    @keyframes taskPop {
+      0% { transform: scale(0.97); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    /* Toast de Celebración */
+    .celebration-banner {
+      display: none;
+      text-align: center;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(234, 179, 8, 0.18));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(250, 204, 21, 0.5);
+      color: #fef08a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.2);
+      animation: slideDown 0.35s ease;
+    }
+
+    .celebration-banner.show {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modal de Ajustes y Pruebas */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 18, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #0d1324;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 26px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .close-modal {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .section-block h3 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .penance-list-edit {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .penance-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+
+    .del-btn {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      background: var(--accent);
+      color: #060913;
+      border: none;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .debug-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-debug {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-debug.danger {
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    /* Responsividad para pantallas pequeñas (< 360px) */
+    @media (max-width: 360px) {
+      .hero-stats {
+        grid-template-columns: 1fr;
+      }
+      .streak-box, .time-box {
+        min-height: 92px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FONDO ANIMADO -->
+  <div class="animated-bg" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="bg-particles" id="bgParticles"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Encabezado -->
+    <header class="top-bar">
+      <div class="title-area">
+        <h1>Racha Diaria</h1>
+        <div class="date-label" id="todayDateLabel">Cargando fecha...</div>
+      </div>
+      <button class="settings-btn" id="openSettingsBtn" aria-label="Configuración">⚙️</button>
+    </header>
+
+    <!-- Fila Principal: Rectángulo de Racha + Tiempo Restante -->
+    <section class="hero-stats">
+      <div class="streak-box" id="streakBox">
+        <div class="fire-overlay">
+          <div class="fire-wave"></div>
+          <div class="fire-wave"></div>
+          <span class="spark"></span>
+          <span class="spark"></span>
+          <span class="spark"></span>
+          <span class="spark"></span>
+        </div>
+
+        <div class="streak-top">
+          <span class="streak-tag">Racha diaria</span>
+          <span class="streak-status-dot" id="streakStatusBadge">En espera</span>
+        </div>
+
+        <div class="streak-main">
+          <div class="flame-wrapper" id="flameIcon">🔥</div>
+          <div class="streak-numbers">
+            <div class="streak-value" id="streakCount">0 días</div>
+            <div class="streak-sub" id="streakSubtext">Completa las 6 hoy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="time-box" id="countdownBox">
+        <div class="time-box-top">
+          <span>⏳</span>
+          <span>Tiempo del día</span>
+        </div>
+        <div class="time-text" id="countdownText">Quedan 12 horas 0 minutos</div>
+      </div>
+    </section>
+
+    <!-- Barra de progreso -->
+    <section class="progress-card">
+      <div class="progress-header">
+        <span>Progreso de hoy</span>
+        <span class="progress-count" id="progressCount">0 / 6</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Tarjeta de Penitencia -->
+    <section class="penance-card" id="penanceCard">
+      <div class="penance-badge">⚠️ Día sin racha detectado</div>
+      <div class="penance-title" id="penanceTitle">Rescata tu racha con penitencia</div>
+      <div class="penance-desc" id="penanceDesc">
+        Ayer no completaste tus 6 actividades. Cumple este reto para salvar tus días consecutivos y continuar hoy:
+      </div>
+      <div class="penance-task-box" id="activePenanceText">Hacer 30 sentadillas seguidas</div>
+      <button class="btn-penance-done" id="completePenanceBtn">✅ ¡Ya cumplí la penitencia y rescaté mi racha!</button>
+    </section>
+
+    <!-- Mensaje de Racha Activada -->
+    <div class="celebration-banner" id="celebrationBanner">
+      🔥 ¡RACHA ENCENDIDA! Todas las actividades de hoy completadas.
+    </div>
+
+    <!-- Lista de 6 Actividades -->
+    <main class="tasks-section" id="tasksContainer"></main>
+  </div>
+
+  <!-- Modal de Configuración y Pruebas -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Ajustes y Penitencias</h2>
+        <button class="close-modal" id="closeSettingsBtn">✕</button>
+      </div>
+
+      <div class="section-block">
+        <h3>Tus 6 actividades diarias</h3>
+        <div class="input-group" id="editTasksInputs"></div>
+      </div>
+
+      <div class="section-block">
+        <h3>Lista de penitencias</h3>
+        <div class="penance-list-edit" id="penanceListEdit"></div>
+        <div class="add-row">
+          <input type="text" class="text-input" id="newPenanceInput" placeholder="Nueva penitencia..." />
+          <button class="btn-small" id="addPenanceBtn">Añadir</button>
+        </div>
+      </div>
+
+      <button class="btn-save" id="saveSettingsBtn">Guardar cambios</button>
+
+      <div class="section-block">
+        <h3>Zona de pruebas (simular cambio de día)</h3>
+        <div class="debug-grid">
+          <button class="btn-debug" id="simNextDaySuccessBtn">⏭️ Simular día siguiente (OK)</button>
+          <button class="btn-debug danger" id="simFailDayBtn">⚠️ Simular día sin racha</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'racha_diaria_v3';
+
+    const DEFAULT_TASKS = [
+      'Directo TikTok',
+      'Hacer ejercicio',
+      'Solo tomar agua',
+      'Aprender programación o algo nuevo',
+      'Leer',
+      'Jugar una hora'
+    ];
+
+    const TASK_ICONS = ['🎥', '💪', '💧', '💻', '📖', '🎮'];
+
+    const DEFAULT_PENANCES = [
+      'Hacer 35 sentadillas sin parar',
+      'Caminar 20 minutos sin usar el celular',
+      'Leer 15 páginas adicionales hoy',
+      'Hacer 20 flexiones de pecho',
+      'Tomar 1 litro extra de agua y cero pantallas por 30 min'
+    ];
+
+    function getTodayStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function diffDays(dateStrA, dateStrB) {
+      const [y1, m1, d1] = dateStrA.split('-').map(Number);
+      const [y2, m2, d2] = dateStrB.split('-').map(Number);
+      const utc1 = Date.UTC(y1, m1 - 1, d1);
+      const utc2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((utc2 - utc1) / (1000 * 60 * 60 * 24));
+    }
+
+    function createBackgroundParticles() {
+      const container = document.getElementById('bgParticles');
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'bg-dot';
+        const size = 2 + Math.random() * 3.5;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.animationDuration = `${8 + Math.random() * 10}s`;
+        dot.style.animationDelay = `${-Math.random() * 12}s`;
+        container.appendChild(dot);
+      }
+    }
+
+    let state = loadState();
+    let wasAllDone = false;
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const today = getTodayStr();
+      if (!raw) {
+        return {
+          tasks: [...DEFAULT_TASKS],
+          completed: [false, false, false, false, false, false],
+          streak: 0,
+          todayCredited: false,
+          lastActiveDate: today,
+          penanceRequired: false,
+          activePenance: '',
+          penances: [...DEFAULT_PENANCES]
+        };
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          tasks: Array.isArray(parsed.tasks) && parsed.tasks.length === 6 ? parsed.tasks : [...DEFAULT_TASKS],
+          completed: Array.isArray(parsed.completed) && parsed.completed.length === 6 ? parsed.completed : [false, false, false, false, false, false],
+          streak: Number(parsed.streak) || 0,
+          todayCredited: Boolean(parsed.todayCredited),
+          lastActiveDate: parsed.lastActiveDate || today,
+          penanceRequired: Boolean(parsed.penanceRequired),
+          activePenance: parsed.activePenance || '',
+          penances: Array.isArray(parsed.penances) && parsed.penances.length > 0 ? parsed.penances : [...DEFAULT_PENANCES]
+        };
+      } catch {
+        localStorage.removeItem(STORAGE_KEY);
+        return loadState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function pickRandomPenance() {
+      const list = state.penances.length > 0 ? state.penances : DEFAULT_PENANCES;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function checkDayTransition() {
+      const today = getTodayStr();
+      if (state.lastActiveDate === today) return;
+
+      const daysPassed = diffDays(state.lastActiveDate, today);
+
+      if (daysPassed >= 1) {
+        const missedYesterday = !state.todayCredited;
+        const skippedMultipleDays = daysPassed > 1;
+
+        if (missedYesterday || skippedMultipleDays) {
+          state.penanceRequired = true;
+          if (!state.activePenance) {
+            state.activePenance = pickRandomPenance();
+          }
+        }
+
+        state.completed = [false, false, false, false, false, false];
+        state.todayCredited = false;
+        state.lastActiveDate = today;
+        wasAllDone = false;
+        saveState();
+      }
+    }
+
+    function triggerFireAnimation() {
+      const streakBox = document.getElementById('streakBox');
+      streakBox.classList.remove('igniting');
+      void streakBox.offsetWidth;
+      streakBox.classList.add('igniting');
+    }
+
+    function toggleTask(index) {
+      if (state.penanceRequired) return;
+
+      state.completed[index] = !state.completed[index];
+      const allDone = state.completed.every(Boolean);
+
+      if (allDone && !state.todayCredited) {
+        state.streak += 1;
+        state.todayCredited = true;
+        triggerFireAnimation();
+      } else if (!allDone && state.todayCredited) {
+        state.streak = Math.max(0, state.streak - 1);
+        state.todayCredited = false;
+      }
+
+      saveState();
+      render();
+    }
+
+    function completePenance() {
+      state.penanceRequired = false;
+      state.activePenance = '';
+      saveState();
+      render();
+    }
+
+    function render() {
+      const now = new Date();
+      const dateOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+      document.getElementById('todayDateLabel').textContent = now.toLocaleDateString('es-ES', dateOptions);
+
+      const doneCount = state.completed.filter(Boolean).length;
+      const allDone = doneCount === 6 && !state.penanceRequired;
+
+      // Estado del rectángulo de racha y atmósfera de fondo
+      const streakBox = document.getElementById('streakBox');
+      const statusBadge = document.getElementById('streakStatusBadge');
+      const streakSubtext = document.getElementById('streakSubtext');
+
+      document.getElementById('streakCount').textContent =
+        state.streak === 1 ? '1 día' : `${state.streak} días`;
+
+      if (allDone) {
+        streakBox.classList.add('on-fire');
+        document.body.classList.add('fire-atmosphere');
+        statusBadge.textContent = '¡ACTIVADA!';
+        streakSubtext.textContent = 'Racha de hoy asegurada';
+        if (!wasAllDone) {
+          triggerFireAnimation();
+        }
+      } else {
+        streakBox.classList.remove('on-fire');
+        document.body.classList.remove('fire-atmosphere');
+        if (state.penanceRequired) {
+          statusBadge.textContent = 'En pausa';
+          streakSubtext.textContent = state.streak > 0
+            ? `Salva tus ${state.streak} días`
+            : 'Cumple tu penitencia';
+        } else {
+          statusBadge.textContent = 'En espera';
+          const faltan = 6 - doneCount;
+          streakSubtext.textContent = faltan === 1 ? 'Falta 1 actividad' : `Faltan ${faltan} actividades`;
+        }
+      }
+      wasAllDone = allDone;
+
+      // Progreso
+      const pct = Math.round((doneCount / 6) * 100);
+      const progressCountEl = document.getElementById('progressCount');
+      const progressFillEl = document.getElementById('progressFill');
+      progressCountEl.textContent = `${doneCount} / 6`;
+      progressCountEl.classList.toggle('done', doneCount === 6);
+      progressFillEl.style.width = `${pct}%`;
+      progressFillEl.classList.toggle('complete', doneCount === 6);
+
+      // Penitencia
+      const penanceCard = document.getElementById('penanceCard');
+      const tasksContainer = document.getElementById('tasksContainer');
+      if (state.penanceRequired) {
+        penanceCard.classList.add('active');
+        document.getElementById('activePenanceText').textContent = state.activePenance;
+        if (state.streak > 0) {
+          document.getElementById('penanceTitle').textContent = `Rescata tu racha de ${state.streak} ${state.streak === 1 ? 'día' : 'días'}`;
+          document.getElementById('penanceDesc').textContent =
+            'Ayer no completaste tus 6 actividades. Cumple este reto para no perder tus días consecutivos y continuar hoy:';
+          document.getElementById('completePenanceBtn').textContent =
+            `✅ ¡Ya cumplí y rescaté mis ${state.streak} ${state.streak === 1 ? 'día' : 'días'}!`;
+        } else {
+          document.getElementById('penanceTitle').textContent = 'Penitencia pendiente';
+          document.getElementById('penanceDesc').textContent =
+            'Ayer dejaste actividades sin completar. Cumple este reto para desbloquear tu día:';
+          document.getElementById('completePenanceBtn').textContent =
+            '✅ ¡Ya cumplí la penitencia!';
+        }
+        tasksContainer.classList.add('locked');
+      } else {
+        penanceCard.classList.remove('active');
+        tasksContainer.classList.remove('locked');
+      }
+
+      // Banner celebración
+      const banner = document.getElementById('celebrationBanner');
+      banner.classList.toggle('show', allDone);
+
+      // Renderizar las 6 tarjetas
+      tasksContainer.innerHTML = '';
+      state.tasks.forEach((taskText, idx) => {
+        const isDone = state.completed[idx];
+        const card = document.createElement('div');
+        card.className = `task-card ${isDone ? 'completed' : ''}`;
+        card.innerHTML = `
+          <div class="task-icon-badge">${TASK_ICONS[idx] || '⭐'}</div>
+          <div class="task-info">
+            <span class="task-title">${escapeHtml(taskText)}</span>
+            <span class="task-state-label">${isDone ? '¡Completada!' : 'Pendiente hoy'}</span>
+          </div>
+          <div class="check-circle">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+        `;
+        card.addEventListener('click', () => toggleTask(idx));
+        tasksContainer.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diffMs = Math.max(0, midnight - now);
+
+      const totalSeconds = Math.floor(diffMs / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      const box = document.getElementById('countdownBox');
+      const textEl = document.getElementById('countdownText');
+
+      if (hours > 0) {
+        const hLabel = hours === 1 ? '1 hora' : `${hours} horas`;
+        const mLabel = minutes === 1 ? '1 minuto' : `${minutes} minutos`;
+        textEl.textContent = `Quedan ${hLabel} ${mLabel}`;
+      } else {
+        const mLabel = minutes === 1 ? '1 minuto' : `${minutes} minutos`;
+        const sLabel = seconds === 1 ? '1 segundo' : `${seconds} segundos`;
+        textEl.textContent = `Quedan ${mLabel} ${sLabel}`;
+      }
+
+      box.classList.toggle('urgent', hours < 2);
+    }
+
+    // Modal Ajustes
+    const modal = document.getElementById('settingsModal');
+    const editTasksInputs = document.getElementById('editTasksInputs');
+    const penanceListEdit = document.getElementById('penanceListEdit');
+
+    function openSettings() {
+      editTasksInputs.innerHTML = '';
+      state.tasks.forEach((t, i) => {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'text-input';
+        inp.value = t;
+        inp.dataset.idx = i;
+        inp.placeholder = `Actividad ${i + 1}`;
+        editTasksInputs.appendChild(inp);
+      });
+      renderPenanceEditor();
+      modal.classList.add('open');
+    }
+
+    function renderPenanceEditor() {
+      penanceListEdit.innerHTML = '';
+      state.penances.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'penance-item-row';
+        row.innerHTML = `
+          <span>${escapeHtml(p)}</span>
+          <button class="del-btn" data-pidx="${i}">Borrar</button>
+        `;
+        row.querySelector('.del-btn').addEventListener('click', () => {
+          if (state.penances.length > 1) {
+            state.penances.splice(i, 1);
+            renderPenanceEditor();
+          }
+        });
+        penanceListEdit.appendChild(row);
+      });
+    }
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    document.getElementById('addPenanceBtn').addEventListener('click', () => {
+      const inp = document.getElementById('newPenanceInput');
+      const val = inp.value.trim();
+      if (val) {
+        state.penances.push(val);
+        inp.value = '';
+        renderPenanceEditor();
+      }
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const inputs = editTasksInputs.querySelectorAll('input');
+      inputs.forEach(inp => {
+        const idx = Number(inp.dataset.idx);
+        const val = inp.value.trim();
+        if (val) state.tasks[idx] = val;
+      });
+      saveState();
+      render();
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('completePenanceBtn').addEventListener('click', completePenance);
+
+    // Botones de Simulación para Pruebas
+    document.getElementById('simNextDaySuccessBtn').addEventListener('click', () => {
+      state.completed = [true, true, true, true, true, true];
+      state.todayCredited = true;
+      state.lastActiveDate = getTodayStr(-1);
+      checkDayTransition();
+      render();
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('simFailDayBtn').addEventListener('click', () => {
+      state.completed = [true, false, false, false, false, false];
+      state.todayCredited = false;
+      state.lastActiveDate = getTodayStr(-1);
+      checkDayTransition();
+      render();
+      modal.classList.remove('open');
+    });
+
+    // Inicialización y verificación continua
+    createBackgroundParticles();
+    checkDayTransition();
+    render();
+    updateCountdown();
+
+    setInterval(() => {
+      checkDayTransition();
+      updateCountdown();
+    }, 1000);
+  </script>
+</body>
+</html>

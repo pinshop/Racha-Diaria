@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Racha Diaria</string>
+    <string name="title_activity_main">Racha Diaria</string>
+    <string name="package_name">com.pinzon.rachadiaria</string>
+    <string name="custom_url_scheme">com.pinzon.rachadiaria</string>
+</resources>
